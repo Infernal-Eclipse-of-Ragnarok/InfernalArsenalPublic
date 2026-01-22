@@ -1,6 +1,5 @@
-﻿using CalamityMod.Buffs.DamageOverTime;
-using CalamityMod.Buffs.StatDebuffs;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -10,11 +9,11 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.MagicPro.MiniaturizedReq
 {
     public class MiniaturizedRequiemEngineLaserPro : ModProjectile
     {
-        public override string Texture => "ThoriumMod/Projectiles/Boss/ThunderSpark";
+        private const int MaxBounces = 4;
 
         public override void SetStaticDefaults()
         {
-            Main.projFrames[((ModProjectile)this).Projectile.type] = 6;
+            Main.projFrames[Projectile.type] = 1;
         }
 
         public override void SetDefaults()
@@ -24,39 +23,128 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.MagicPro.MiniaturizedReq
             Projectile.aiStyle = -1;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
-            Projectile.penetrate = 1;
-            Projectile.timeLeft = 60;
-            Projectile.scale = 0.5f;
-        }
 
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            target.AddBuff(BuffID.Electrified, 300, false);
+            Projectile.penetrate = -1; // needed for bouncing
+            Projectile.timeLeft = 240;
+
+            Projectile.tileCollide = true;
+            Projectile.ignoreWater = true;
+
+            Projectile.scale = 0.6f;
+            Projectile.extraUpdates = 1;
+
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 60;
         }
 
         public override void AI()
         {
-            // Dust
-            int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, 15, 0f, 0f, 100, default, 1f);
-            Main.dust[dust].velocity *= 0.2f;
+            // Blue light glow
+            Lighting.AddLight(
+                Projectile.Center,
+                0.1f,  // R
+                0.4f,  // G
+                0.9f   // B
+            );
+
+            /*
+            // Blue dust trail
+            int dust = Dust.NewDust(
+                Projectile.position,
+                Projectile.width,
+                Projectile.height,
+                DustID.BlueTorch,
+                0f,
+                0f,
+                150,
+                default,
+                1.1f
+            );
             Main.dust[dust].noGravity = true;
+            Main.dust[dust].velocity *= 0.1f;
+            */
 
-            // Rotation to velocity
-            if (Projectile.velocity.Length() > 0.1f)
-                Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 
-            // Animation
-            Projectile.frameCounter++;
-            if (Projectile.frameCounter > 3)
+            // Spawn stationary helper projectile every frame
+            Projectile.NewProjectile(
+                Projectile.GetSource_FromAI(),
+                Projectile.Center,
+                Vector2.Zero,
+                ModContent.ProjectileType<MiniaturizedRequiemEngineLaserPro2>(),
+                Projectile.damage / 2,
+                0f,
+                Projectile.owner
+            );
+        }
+
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Projectile.ai[0]++;
+
+            if (Projectile.ai[0] >= MaxBounces)
             {
-                Projectile.frame++;
-                Projectile.frameCounter = 0;
+                Projectile.Kill();
+                return false;
             }
 
-            if (Projectile.frame >= Main.projFrames[Projectile.type])
-            {
-                Projectile.frame = 0;
-            }
+            // Bounce logic
+            if (Projectile.velocity.X != oldVelocity.X)
+                Projectile.velocity.X = -oldVelocity.X;
+
+            if (Projectile.velocity.Y != oldVelocity.Y)
+                Projectile.velocity.Y = -oldVelocity.Y;
+
+            //SoundEngine.PlaySound(SoundID.Item10, Projectile.Center);
+            return false;
+        }
+
+        public override Color? GetAlpha(Color lightColor)
+        {
+            // Blue tint (white sprite → blue laser)
+            return new Color(100, 160, 255, 200);
+        }
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Texture2D tex = Terraria.GameContent.TextureAssets.Projectile[Projectile.type].Value;
+            Vector2 origin = tex.Size() / 2f;
+
+            // Additive blue glow
+            Main.spriteBatch.End();
+            Main.spriteBatch.Begin(
+                SpriteSortMode.Immediate,
+                BlendState.Additive,
+                Main.DefaultSamplerState,
+                DepthStencilState.None,
+                Main.Rasterizer,
+                null,
+                Main.Transform
+            );
+
+            Main.spriteBatch.Draw(
+                tex,
+                Projectile.Center - Main.screenPosition,
+                null,
+                new Color(100, 160, 255, 180),
+                Projectile.rotation,
+                origin,
+                Projectile.scale * 1.0f,
+                SpriteEffects.None,
+                0f
+            );
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.Begin(
+                SpriteSortMode.Deferred,
+                BlendState.AlphaBlend,
+                Main.DefaultSamplerState,
+                DepthStencilState.None,
+                Main.Rasterizer,
+                null,
+                Main.Transform
+            );
+
+            return false;
         }
     }
 }
