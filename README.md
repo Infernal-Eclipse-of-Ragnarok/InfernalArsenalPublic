@@ -1,6 +1,6 @@
 # Infernal Arsenal
 
-The Infernal Eclipse of Ragnarok is a weapon expansion content mod made for **Terraria**.
+Infernal Arsenal is a weapon expansion content mod made for **Terraria**.
 
 This repository contains the source code for Infernal Arsenal, maintained by the Infernal Eclipse of Ragnarok Team.
 
