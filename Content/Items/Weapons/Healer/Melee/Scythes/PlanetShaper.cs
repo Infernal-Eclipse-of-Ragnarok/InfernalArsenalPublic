@@ -45,7 +45,7 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
             Item.holdStyle = 6;
             Item.useStyle = 100;
             Item.noUseGraphic = false;
-            Item.useTime = Item.useAnimation = 36;
+            Item.useTime = Item.useAnimation = 72;
 
             Item.Calamity().CannotBeEnchanted = true;
         }

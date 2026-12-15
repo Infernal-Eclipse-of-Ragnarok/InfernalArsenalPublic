@@ -76,8 +76,8 @@ namespace InfernalEclipseWeaponsDLC.Utilities
             bool selfHeal = healer.whoAmI == target.whoAmI;
 
             // Accessories / Set effects
-            if (thoriumHealer.accForgottenCrossNecklace)
-                target.AddBuff(ModContent.BuffType<ForgottenCrossNecklaceBuff>(), 900);
+            if (thoriumHealer.accTheLostCross)
+                target.AddBuff(ModContent.BuffType<TheLostCrossBuff>(), 900);
             if (thoriumHealer.setBlooming)
                 target.AddBuff(ModContent.BuffType<BloomingSetBuff>(), 600);
             if (thoriumHealer.setLifeBinder)

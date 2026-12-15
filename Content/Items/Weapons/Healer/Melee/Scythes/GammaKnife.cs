@@ -73,12 +73,12 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
         public override float UseTimeMultiplier(Player player)
         {
             // Stab is faster
-            return player.altFunctionUse == 2 ? 1f : 1f;
+            return player.altFunctionUse == 2 ? 1f : 2f;
         }
 
         public override float UseAnimationMultiplier(Player player)
         {
-            return player.altFunctionUse == 2 ? 1f : 1f;
+            return player.altFunctionUse == 2 ? 1f : 2f;
         }
 
         public override bool CanUseItem(Player player)

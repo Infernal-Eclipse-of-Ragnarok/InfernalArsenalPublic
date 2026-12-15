@@ -114,17 +114,20 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
     public class NeonRipperPro : ScythePro
     {
         public override string Texture => "InfernalEclipseWeaponsDLC/Content/Projectiles/HealerPro/Scythes/NeonRipperPro";
+        private float thrownTimer;
+
         public override void SafeSetDefaults()
         {
             //dustType = DustID.PurpleTorch;
             //dustCount = 4;
-            scytheCount = 2;
+            //scytheCount = 2;
             Projectile.width = 182;
             Projectile.height = 182;
             //dustOffset = new Vector2(-50, 11f);
             fadeOutSpeed = 30;
             rotationSpeed = 0.25f;
             Projectile.scale = 1.3f;
+            Projectile.penetrate = -1;
         }
 
         public override void SafeOnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -147,11 +150,13 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
                 // Spin faster while thrown
                 Projectile.rotation += rotationSpeed * Projectile.spriteDirection * 2.5f;
 
+                float throwDuration = Projectile.ai[1] * 2f;
+
                 // Keep projectile alive for full ai[1] duration
-                if (Projectile.ai[1] - Projectile.ai[2] > Projectile.timeLeft)
+                if (throwDuration - thrownTimer > Projectile.timeLeft)
                     Projectile.timeLeft++;
 
-                float attackTime = ++Projectile.ai[2] / Projectile.ai[1];
+                float attackTime = ++thrownTimer / throwDuration;
 
                 // Create circular orbit (unit circle)
                 Vector2 orbit = Vector2.UnitX.RotatedBy(attackTime * MathHelper.TwoPi, default);

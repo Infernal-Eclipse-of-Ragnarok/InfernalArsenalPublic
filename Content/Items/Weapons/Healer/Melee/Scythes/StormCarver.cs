@@ -52,8 +52,8 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
             Item.noUseGraphic = false;
             Item.scale = 1.0f;
 
-            Item.useTime = 40;
-            Item.useAnimation = 40;
+            Item.useTime = 80;
+            Item.useAnimation = 80;
             Item.useStyle = 100;
         }
 

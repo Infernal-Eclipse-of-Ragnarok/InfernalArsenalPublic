@@ -20,7 +20,7 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
         {
             // Shared values
             dustOffset = new Vector2(-35, 7f);
-            dustCount = 4;
+            //dustCount = 4;
             dustType = 279;
             rotationSpeed = 0.25f;
             Projectile.light = 1f;
@@ -48,6 +48,8 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
             }
         }
 
+        private int rightClickTimer;
+
         public override void OnSpawn(IEntitySource source)
         {
             base.OnSpawn(source);
@@ -70,15 +72,89 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
                 dustOffset = new Vector2(-70, 14f);
                 dustType = 109;
             }
+
+            Player player = Main.player[Projectile.owner];
+            rightClickTimer = player.HeldItem.useTime * 2;
         }
 
-
-
-        // Remove any resizing from PreAI/AI!
         public override bool PreAI()
         {
-            // No resizing here!
-            return base.PreAI();
+            if (Projectile.ai[0] != 1)
+                return true;
+
+            Player player = Main.player[Projectile.owner];
+
+            if (!player.active || player.dead)
+            {
+                Projectile.Kill();
+                return false;
+            }
+
+            // Maintain channel for Thorium's ScythePro AI.
+            if (player.controlUseTile)
+                player.channel = true;
+
+            // Only spawn additional projectiles while right-click is held.
+            if (player.controlUseTile && Projectile.owner == Main.myPlayer)
+            {
+                rightClickTimer++;
+
+                Item item = player.HeldItem;
+
+                if (rightClickTimer >= (item.useTime * 2))
+                {
+                    rightClickTimer = 0;
+
+                    IEntitySource source = Projectile.GetSource_FromThis();
+
+                    float spread = MathHelper.ToRadians(60f);
+                    Vector2 direction = Projectile.velocity.SafeNormalize(Vector2.UnitY);
+
+                    double startAngle = Math.Atan2(direction.X, direction.Y) - spread / 2;
+                    double deltaAngle = spread / 6f;
+
+                    int damage = Projectile.damage;
+                    float knockback = Projectile.knockBack;
+
+                    for (int i = 0; i < 3; i++)
+                    {
+                        double offsetAngle =
+                            startAngle + deltaAngle * (i + i * i) / 2f + 32f * i;
+
+                        Projectile.NewProjectile(
+                            source,
+                            player.Center,
+                            new Vector2(
+                                (float)Math.Sin(offsetAngle) * 2f,
+                                (float)Math.Cos(offsetAngle) * 2f
+                            ),
+                            ModContent.ProjectileType<WhiteScythe>(),
+                            damage,
+                            knockback,
+                            Projectile.owner
+                        );
+
+                        Projectile.NewProjectile(
+                            source,
+                            player.Center,
+                            new Vector2(
+                                (float)-Math.Sin(offsetAngle) * 2f,
+                                (float)-Math.Cos(offsetAngle) * 2f
+                            ),
+                            ModContent.ProjectileType<WhiteScythe>(),
+                            damage,
+                            knockback,
+                            Projectile.owner
+                        );
+                    }
+                }
+            }
+            else
+            {
+                rightClickTimer = player.HeldItem.useTime * 2;
+            }
+
+            return true;
         }
 
         public override bool PreDraw(ref Color lightColor)

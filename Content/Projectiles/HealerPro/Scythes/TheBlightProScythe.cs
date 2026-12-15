@@ -14,16 +14,19 @@ using ThoriumMod.Buffs;
 using CalamityMod;
 using InfernalEclipseWeaponsDLC.Content.Projectiles.RoguePro;
 using Terraria.ID;
+using InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes;
 
 namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
 {
     public class TheBlightProScythe : ScythePro
     {
+        private int sickleTimer;
+
         public override void SafeSetDefaults()
         {
             // Shared values
             dustOffset = new Vector2(-35, 7f);
-            dustCount = 4;
+            //dustCount = 4;
             dustType = 75;
             Projectile.Size = new Vector2(140f, 150f);
         }
@@ -44,6 +47,39 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
                 Projectile.Center,
                 new Vector3(0.05f, 1f, 0.05f) * fade
             );
+
+            Player player = Main.player[Projectile.owner];
+
+            if (Projectile.owner == Main.myPlayer)
+            {
+                if (player.active && !player.dead &&
+                    player.HeldItem.type == ModContent.ItemType<TheBlight>() &&
+                    player.channel && !player.noItems && !player.CCed)
+                {
+                    if (++sickleTimer >= player.HeldItem.useTime * 2)
+                    {
+                        sickleTimer = 0;
+
+                        Vector2 sickleVelocity =
+                            (Main.MouseWorld - Projectile.Center).SafeNormalize(Vector2.UnitY) * 20f;
+
+                        Projectile.NewProjectile(
+                            Projectile.GetSource_FromThis(),
+                            Projectile.Center,
+                            sickleVelocity,
+                            ModContent.ProjectileType<TheBlightProSickle>(),
+                            Projectile.damage,
+                            Projectile.knockBack,
+                            Projectile.owner,
+                            ai0: 200
+                        );
+                    }
+                }
+                else
+                {
+                    sickleTimer = 0;
+                }
+            }
         }
 
         public override bool PreDraw(ref Color lightColor)

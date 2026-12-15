@@ -25,6 +25,7 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
         }
 
         public ref float AI_Timer => ref Projectile.ai[1];
+        public ref float ShootTimer => ref Projectile.localAI[0];
 
         public bool Despawn
         {
@@ -98,6 +99,26 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
             {
                 Projectile.frameCounter = 0;
                 Projectile.frame = ++Projectile.frame % Main.projFrames[Projectile.type];
+            }
+
+            if (Projectile.owner == Main.myPlayer)
+            {
+                Item heldItem = Player.HeldItem;
+
+                if (heldItem.type == ModContent.ItemType<TheBlight>() && Player.controlUseItem)
+                {
+                    ShootTimer++;
+
+                    if (ShootTimer >= heldItem.useTime)
+                    {
+                        ShootTimer = 0;
+                        Shoot(heldItem.damage, heldItem.knockBack);
+                    }
+                }
+                else
+                {
+                    ShootTimer = 0;
+                }
             }
         }
 
