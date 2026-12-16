@@ -32,6 +32,7 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
             Item.UseSound = SoundID.Item1;
             Item.shoot = ModContent.ProjectileType<TheBlightProScythe>();
             Item.autoReuse = true;
+            Item.channel = true;
         }
 
         public override void HoldItem(Player player)

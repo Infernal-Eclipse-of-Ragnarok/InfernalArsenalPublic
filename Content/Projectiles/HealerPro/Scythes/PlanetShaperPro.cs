@@ -9,12 +9,14 @@ using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 using ThoriumMod.Projectiles.Scythe;
+using ThoriumMod.Utilities;
 
 namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
 {
     public class PlanetShaperPro : ScythePro
     {
         private bool shouldSpin;
+        private int soulEssenceCooldown;
 
         public override string Texture => "InfernalEclipseWeaponsDLC/Content/Items/Weapons/Healer/Melee/Scythes/PlanetShaper";
 
@@ -296,6 +298,23 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
 
         public override void SafeOnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            Player player = Main.player[Projectile.owner];
+
+            // Reproducing Thorium's Soul Essence gain
+            if (soulEssenceCooldown <= 0)
+            {
+                int scytheCharge = ScytheCharge;
+
+                if (scytheCharge > 0 && target.IsHostile() && !target.SpawnedFromStatue)
+                {
+                    player.AddBuff(ModContent.BuffType<ThoriumMod.Buffs.Healer.SoulEssence>(), 1800);
+                    CombatText.NewText(player.Hitbox, new Color(100, 255, 200), scytheCharge);
+                    player.GetThoriumPlayer().soulEssence += scytheCharge;
+                }
+
+                soulEssenceCooldown = 22 * (1 + Projectile.extraUpdates);
+            }
+
             target.AddBuff(ModContent.BuffType<Dragonfire>(), 120, false);
             target.AddBuff(ModContent.BuffType<ElementalMix>(), 60);
             if (ModLoader.TryGetMod("CatalystMod", out Mod mod))

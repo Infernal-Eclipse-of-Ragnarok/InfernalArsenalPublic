@@ -8,12 +8,14 @@ using Terraria.ID;
 using Terraria.Audio;
 using ReLogic.Content;
 using System.IO;
+using ThoriumMod.Utilities;
 
 namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
 {
     public class StormCarverPro : ScythePro
     {
         public override string Texture => "InfernalEclipseWeaponsDLC/Content/Items/Weapons/Healer/Melee/Scythes/StormCarver";
+        private int soulEssenceCooldown;
 
         public override void SafeSetDefaults()
         {
@@ -203,6 +205,23 @@ namespace InfernalEclipseWeaponsDLC.Content.Projectiles.HealerPro.Scythes
 
         public override void SafeOnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            Player player = Main.player[Projectile.owner];
+
+            // Reproducing Thorium's Soul Essence gain
+            if (soulEssenceCooldown <= 0)
+            {
+                int scytheCharge = ScytheCharge;
+
+                if (scytheCharge > 0 && target.IsHostile() && !target.SpawnedFromStatue)
+                {
+                    player.AddBuff(ModContent.BuffType<ThoriumMod.Buffs.Healer.SoulEssence>(), 1800);
+                    CombatText.NewText(player.Hitbox, new Color(100, 255, 200), scytheCharge);
+                    player.GetThoriumPlayer().soulEssence += scytheCharge;
+                }
+
+                soulEssenceCooldown = 22 * (1 + Projectile.extraUpdates);
+            }
+
             target.AddBuff(BuffID.Electrified, 120, false);
         }
 

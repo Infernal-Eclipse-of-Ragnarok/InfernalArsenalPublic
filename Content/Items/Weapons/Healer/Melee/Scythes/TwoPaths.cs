@@ -95,18 +95,6 @@ namespace InfernalEclipseWeaponsDLC.Content.Items.Weapons.Healer.Melee.Scythes
         {
             if (player.altFunctionUse == 2) // Right-click (Recitation-style attack)
             {
-                float spread = 60f * 0.0174f;
-                double startAngle = Math.Atan2(velocity.X, velocity.Y) - spread / 2;
-                double deltaAngle = spread / 6f;
-                double offsetAngle;
-                int i;
-                for (i = 0; i < 3; i++)
-                {
-                    offsetAngle = startAngle + deltaAngle * (i + i * i) / 2f + 32f * i;
-                    Projectile.NewProjectile(source, player.Center.X, player.Center.Y, (float)(Math.Sin(offsetAngle) * 2f), (float)(Math.Cos(offsetAngle) * 2f), ModContent.ProjectileType<WhiteScythe>(), (int)Math.Round(damage * 0.3f), knockback, Main.myPlayer, 0f, 0f);
-                    Projectile.NewProjectile(source, player.Center.X, player.Center.Y, (float)(-Math.Sin(offsetAngle) * 2f), (float)(-Math.Cos(offsetAngle) * 2f), ModContent.ProjectileType<WhiteScythe>(), (int)Math.Round(damage * 0.3f), knockback, Main.myPlayer, 0f, 0f);
-                }
-
                 // ai[0] = 1 => right-click version (small)
                 Projectile.NewProjectile(source, new Vector2(player.Center.X, player.Center.Y), velocity, type, (int)Math.Round(damage * 0.3f), knockback, player.whoAmI, 1);
                 return false;
